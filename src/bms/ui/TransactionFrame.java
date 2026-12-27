@@ -1,6 +1,8 @@
 package bms.ui;
 
+import bms.dao.AccountDAO;
 import bms.dao.TransactionDAO;
+import bms.model.Account;
 import bms.model.User;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -18,6 +20,7 @@ public class TransactionFrame extends JFrame {
 
     private final User currentUser;
     private final TransactionDAO transactionDAO = new TransactionDAO();
+    private final AccountDAO accountDAO = new AccountDAO();
 
     private JTextField txtAccountNo;
     private JTextField txtTargetAccountNo;
@@ -108,6 +111,23 @@ public class TransactionFrame extends JFrame {
             return null;
         }
     }
+    private boolean canUseAccount(String accNo) {
+        if ("ADMIN".equalsIgnoreCase(currentUser.getRole())) {
+            return true;
+        }
+        try {
+            Account acc = accountDAO.getAccountByNumber(accNo);
+            if (acc != null && acc.getUserId() == currentUser.getUserId()) {
+                return true;
+            }
+            JOptionPane.showMessageDialog(this, "You can only withdraw or transfer from your own account.",
+                    "Not Allowed", JOptionPane.ERROR_MESSAGE);
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Database error: " + ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+        }
+        return false;
+    }
 
     private void btnDepositActionPerformed() {
         String accNo = txtAccountNo.getText().trim();
@@ -136,6 +156,7 @@ public class TransactionFrame extends JFrame {
                     "Validation Error", JOptionPane.WARNING_MESSAGE);
             return;
         }
+        if (!canUseAccount(accNo)) return;
         BigDecimal amount = parseValidAmount();
         if (amount == null) return;
 
@@ -157,6 +178,7 @@ public class TransactionFrame extends JFrame {
                     "Validation Error", JOptionPane.WARNING_MESSAGE);
             return;
         }
+        if (!canUseAccount(fromAcc)) return;
         BigDecimal amount = parseValidAmount();
         if (amount == null) return;
 
