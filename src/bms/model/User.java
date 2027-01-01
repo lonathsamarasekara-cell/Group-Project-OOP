@@ -8,6 +8,7 @@ public class User {
     private String username;
     private String passwordHash;
     private String fullName;
+    private String nicNumber;
     private String email;
     private String phone;
     private String role;
@@ -18,11 +19,13 @@ public class User {
     }
 
     public User(int userId, String username, String passwordHash, String fullName,
-                String email, String phone, String role, String status, Timestamp createdAt) {
+                String nicNumber, String email, String phone, String role,
+                String status, Timestamp createdAt) {
         this.userId = userId;
         this.username = username;
         this.passwordHash = passwordHash;
         this.fullName = fullName;
+        this.nicNumber = nicNumber;
         this.email = email;
         this.phone = phone;
         this.role = role;
@@ -41,6 +44,9 @@ public class User {
 
     public String getFullName() { return fullName; }
     public void setFullName(String fullName) { this.fullName = fullName; }
+
+    public String getNicNumber() { return nicNumber; }
+    public void setNicNumber(String nicNumber) { this.nicNumber = nicNumber; }
 
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }

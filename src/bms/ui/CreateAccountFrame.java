@@ -18,7 +18,6 @@ import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JFrame;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JPasswordField;
@@ -35,6 +34,7 @@ public class CreateAccountFrame extends JFrame {
     private JTextField txtUsername;
     private JPasswordField txtPassword;
     private JTextField txtFullName;
+    private JTextField txtNicNumber;
     private JTextField txtEmail;
     private JTextField txtPhone;
     private JTextField txtAccountNo;
@@ -61,12 +61,14 @@ public class CreateAccountFrame extends JFrame {
         txtUsername = new JTextField(18);
         txtPassword = new JPasswordField(18);
         txtFullName = new JTextField(18);
+        txtNicNumber = new JTextField(18);
+        UI.placeholder(txtNicNumber, "199912345678 or 991234567V");
         txtEmail = new JTextField(18);
         UI.placeholder(txtEmail, "name@example.com");
         txtPhone = new JTextField(18);
         UI.placeholder(txtPhone, "07XXXXXXXX");
         txtAccountNo = new JTextField(18);
-        cmbAccountType = new JComboBox<>(new String[]{"SAVINGS", "CHECKING"});
+        cmbAccountType = new JComboBox<>(new String[]{"SAVINGS", "CURRENT"});
         txtInitialDeposit = new JTextField("0.00", 18);
 
         JPanel form = new JPanel(new GridBagLayout());
@@ -82,7 +84,8 @@ public class CreateAccountFrame extends JFrame {
         UI.field(form, "SELECT CUSTOMER", cmbExistingCustomer, 0, 1, 2);
         UI.field(form, "USERNAME", txtUsername, 0, 2, 1);
         UI.field(form, "PASSWORD", txtPassword, 1, 2, 1);
-        UI.field(form, "FULL NAME", txtFullName, 0, 3, 2);
+        UI.field(form, "FULL NAME", txtFullName, 0, 3, 1);
+        UI.field(form, "NIC NUMBER", txtNicNumber, 1, 3, 1);
         UI.field(form, "EMAIL", txtEmail, 0, 4, 1);
         UI.field(form, "PHONE", txtPhone, 1, 4, 1);
         UI.field(form, "ACCOUNT NUMBER", txtAccountNo, 0, 5, 1);
@@ -134,6 +137,7 @@ public class CreateAccountFrame extends JFrame {
         txtUsername.setEnabled(!existing);
         txtPassword.setEnabled(!existing);
         txtFullName.setEnabled(!existing);
+        txtNicNumber.setEnabled(!existing);
         txtEmail.setEnabled(!existing);
         txtPhone.setEnabled(!existing);
     }
@@ -171,16 +175,26 @@ public class CreateAccountFrame extends JFrame {
                 String username = txtUsername.getText().trim();
                 String password = new String(txtPassword.getPassword());
                 String fullName = txtFullName.getText().trim();
+                String nicNumber = txtNicNumber.getText().trim().toUpperCase();
                 String email = txtEmail.getText().trim();
                 String phone = txtPhone.getText().trim();
 
-                if (username.isEmpty() || password.isEmpty() || fullName.isEmpty() || email.isEmpty()) {
-                    JOptionPane.showMessageDialog(this, "Username, password, full name, and email are required.",
+                if (username.isEmpty() || password.isEmpty() || fullName.isEmpty() || nicNumber.isEmpty() || email.isEmpty()) {
+                    JOptionPane.showMessageDialog(this, "Username, password, full name, NIC number, and email are required.",
+                            "Validation", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+                if (!nicNumber.matches("^(\\d{9}[VX]|\\d{12})$")) {
+                    JOptionPane.showMessageDialog(this, "Enter a valid NIC number (e.g., 991234567V or 199912345678).",
                             "Validation", JOptionPane.WARNING_MESSAGE);
                     return;
                 }
                 if (userDAO.usernameExists(username)) {
                     JOptionPane.showMessageDialog(this, "Username already exists.", "Validation", JOptionPane.WARNING_MESSAGE);
+                    return;
+                }
+                if (userDAO.nicExists(nicNumber)) {
+                    JOptionPane.showMessageDialog(this, "NIC number already exists.", "Validation", JOptionPane.WARNING_MESSAGE);
                     return;
                 }
                 if (userDAO.emailExists(email)) {
@@ -191,6 +205,7 @@ public class CreateAccountFrame extends JFrame {
                 User newUser = new User();
                 newUser.setUsername(username);
                 newUser.setFullName(fullName);
+                newUser.setNicNumber(nicNumber);
                 newUser.setEmail(email);
                 newUser.setPhone(phone);
                 newUser.setRole("CUSTOMER");

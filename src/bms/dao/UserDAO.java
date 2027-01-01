@@ -49,17 +49,18 @@ public class UserDAO {
     }
 
     public int createUser(User user, String plainPassword) throws SQLException {
-        String sql = "INSERT INTO users (username, password_hash, full_name, email, phone, role, status) "
-                   + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO users (username, password_hash, full_name, nic_number, email, phone, role, status) "
+                   + "VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, user.getUsername());
             ps.setString(2, hashPassword(plainPassword));
             ps.setString(3, user.getFullName());
-            ps.setString(4, user.getEmail());
-            ps.setString(5, user.getPhone());
-            ps.setString(6, user.getRole() != null ? user.getRole() : "CUSTOMER");
-            ps.setString(7, user.getStatus() != null ? user.getStatus() : "ACTIVE");
+            ps.setString(4, user.getNicNumber());
+            ps.setString(5, user.getEmail());
+            ps.setString(6, user.getPhone());
+            ps.setString(7, user.getRole() != null ? user.getRole() : "CUSTOMER");
+            ps.setString(8, user.getStatus() != null ? user.getStatus() : "ACTIVE");
 
             int affected = ps.executeUpdate();
             if (affected > 0) {
@@ -111,6 +112,17 @@ public class UserDAO {
         }
     }
 
+    public boolean nicExists(String nicNumber) throws SQLException {
+        String sql = "SELECT 1 FROM users WHERE nic_number = ?";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setString(1, nicNumber);
+            try (ResultSet rs = ps.executeQuery()) {
+                return rs.next();
+            }
+        }
+    }
+
     public boolean emailExists(String email) throws SQLException {
         String sql = "SELECT 1 FROM users WHERE email = ?";
         try (Connection conn = DBConnection.getConnection();
@@ -128,6 +140,7 @@ public class UserDAO {
         u.setUsername(rs.getString("username"));
         u.setPasswordHash(rs.getString("password_hash"));
         u.setFullName(rs.getString("full_name"));
+        u.setNicNumber(rs.getString("nic_number"));
         u.setEmail(rs.getString("email"));
         u.setPhone(rs.getString("phone"));
         u.setRole(rs.getString("role"));
