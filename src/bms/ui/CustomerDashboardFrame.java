@@ -42,19 +42,15 @@ public class CustomerDashboardFrame extends JFrame {
     private void initComponents() {
         setTitle("Customer Dashboard - Bank Management System");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(740, 420);
+        setSize(840, 560);
         setLocationRelativeTo(null);
 
-        JPanel root = new JPanel(new BorderLayout(10, 10));
-        root.setBorder(new EmptyBorder(12, 12, 12, 12));
+        JPanel root = new JPanel(new BorderLayout());
+        root.setBackground(UI.BACKGROUND);
 
-        JPanel topPanel = new JPanel(new BorderLayout());
-        JLabel lblWelcome = new JLabel("Welcome, " + currentUser.getFullName());
-        lblWelcome.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        btnLogout = new JButton("Logout");
-        topPanel.add(lblWelcome, BorderLayout.WEST);
-        topPanel.add(btnLogout, BorderLayout.EAST);
-        root.add(topPanel, BorderLayout.NORTH);
+        btnLogout = UI.button("Logout");
+        root.add(UI.header("My Banking", "Welcome, " + currentUser.getFullName(), btnLogout),
+                BorderLayout.NORTH);
 
         accountsModel = new DefaultTableModel(
                 new Object[]{"ID", "Account No", "Type", "Balance", "Status"}, 0) {
@@ -65,23 +61,25 @@ public class CustomerDashboardFrame extends JFrame {
         };
         tblMyAccounts = new JTable(accountsModel);
         tblMyAccounts.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        root.add(new JScrollPane(tblMyAccounts), BorderLayout.CENTER);
 
-        JPanel bottomPanel = new JPanel(new BorderLayout());
-        JPanel actionsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 5));
-        btnTransaction = new JButton("Deposit / Withdraw / Transfer");
-        btnViewHistory = new JButton("Transaction History");
-        btnRefresh = new JButton("Refresh");
+        lblTotalBalance = new JLabel("0.00");
+
+        JPanel content = new JPanel(new BorderLayout(0, 14));
+        content.setOpaque(false);
+        content.setBorder(new EmptyBorder(18, 24, 18, 24));
+        content.add(UI.statCard("Total Balance", lblTotalBalance), BorderLayout.NORTH);
+        content.add(UI.table(tblMyAccounts), BorderLayout.CENTER);
+
+        JPanel actionsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        actionsPanel.setOpaque(false);
+        btnTransaction = UI.primary("Deposit / Withdraw / Transfer");
+        btnViewHistory = UI.button("Transaction History");
+        btnRefresh = UI.button("Refresh");
         actionsPanel.add(btnTransaction);
         actionsPanel.add(btnViewHistory);
         actionsPanel.add(btnRefresh);
-
-        lblTotalBalance = new JLabel("Total Balance: 0.00");
-        lblTotalBalance.setFont(new Font("Segoe UI", Font.BOLD, 14));
-
-        bottomPanel.add(actionsPanel, BorderLayout.WEST);
-        bottomPanel.add(lblTotalBalance, BorderLayout.EAST);
-        root.add(bottomPanel, BorderLayout.SOUTH);
+        content.add(actionsPanel, BorderLayout.SOUTH);
+        root.add(content, BorderLayout.CENTER);
 
         btnTransaction.addActionListener(e -> {
             int row = tblMyAccounts.getSelectedRow();
@@ -116,7 +114,7 @@ public class CustomerDashboardFrame extends JFrame {
                 });
                 total = total.add(acc.getBalance());
             }
-            lblTotalBalance.setText("Total Balance: " + total.toPlainString());
+            lblTotalBalance.setText(UI.money(total));
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this, "Error loading accounts: " + ex.getMessage(),
                     "Database Error", JOptionPane.ERROR_MESSAGE);

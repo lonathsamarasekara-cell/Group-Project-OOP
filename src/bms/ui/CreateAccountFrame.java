@@ -1,5 +1,9 @@
 package bms.ui;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.FlowLayout;
+import javax.swing.BorderFactory;
 import bms.dao.AccountDAO;
 import bms.dao.UserDAO;
 import bms.model.Account;
@@ -48,83 +52,55 @@ public class CreateAccountFrame extends JFrame {
     private void initComponents() {
         setTitle("Create Customer & Bank Account");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(480, 500);
-        setLocationRelativeTo(null);
         setResizable(false);
 
-        JPanel panel = new JPanel(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(6, 10, 6, 10);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
-
         chkExistingCustomer = new JCheckBox("Use Existing Customer");
-        gbc.gridx = 0; gbc.gridy = 0; gbc.gridwidth = 2;
-        panel.add(chkExistingCustomer, gbc);
-
-        gbc.gridwidth = 1;
-        gbc.gridy = 1; gbc.gridx = 0;
-        panel.add(new JLabel("Select Customer:"), gbc);
+        chkExistingCustomer.setOpaque(false);
         cmbExistingCustomer = new JComboBox<>();
         cmbExistingCustomer.setEnabled(false);
-        gbc.gridx = 1;
-        panel.add(cmbExistingCustomer, gbc);
-
-        gbc.gridy = 2; gbc.gridx = 0;
-        panel.add(new JLabel("Username:"), gbc);
         txtUsername = new JTextField(18);
-        gbc.gridx = 1;
-        panel.add(txtUsername, gbc);
-
-        gbc.gridy = 3; gbc.gridx = 0;
-        panel.add(new JLabel("Password:"), gbc);
         txtPassword = new JPasswordField(18);
-        gbc.gridx = 1;
-        panel.add(txtPassword, gbc);
-
-        gbc.gridy = 4; gbc.gridx = 0;
-        panel.add(new JLabel("Full Name:"), gbc);
         txtFullName = new JTextField(18);
-        gbc.gridx = 1;
-        panel.add(txtFullName, gbc);
-
-        gbc.gridy = 5; gbc.gridx = 0;
-        panel.add(new JLabel("Email:"), gbc);
         txtEmail = new JTextField(18);
-        gbc.gridx = 1;
-        panel.add(txtEmail, gbc);
-
-        gbc.gridy = 6; gbc.gridx = 0;
-        panel.add(new JLabel("Phone:"), gbc);
+        UI.placeholder(txtEmail, "name@example.com");
         txtPhone = new JTextField(18);
-        gbc.gridx = 1;
-        panel.add(txtPhone, gbc);
-
-        gbc.gridy = 7; gbc.gridx = 0;
-        panel.add(new JLabel("Account Number:"), gbc);
+        UI.placeholder(txtPhone, "07XXXXXXXX");
         txtAccountNo = new JTextField(18);
-        gbc.gridx = 1;
-        panel.add(txtAccountNo, gbc);
-
-        gbc.gridy = 8; gbc.gridx = 0;
-        panel.add(new JLabel("Account Type:"), gbc);
         cmbAccountType = new JComboBox<>(new String[]{"SAVINGS", "CHECKING"});
-        gbc.gridx = 1;
-        panel.add(cmbAccountType, gbc);
-
-        gbc.gridy = 9; gbc.gridx = 0;
-        panel.add(new JLabel("Initial Deposit:"), gbc);
         txtInitialDeposit = new JTextField("0.00", 18);
-        gbc.gridx = 1;
-        panel.add(txtInitialDeposit, gbc);
 
-        JPanel btnPanel = new JPanel();
-        btnCreate = new JButton("Create Account");
-        btnBack = new JButton("Back");
-        btnPanel.add(btnCreate);
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setBackground(Color.WHITE);
+        form.setBorder(UI.cardBorder());
+        GridBagConstraints gbc = new GridBagConstraints();
+        gbc.gridx = 0;
+        gbc.gridy = 0;
+        gbc.gridwidth = 2;
+        gbc.anchor = GridBagConstraints.WEST;
+        gbc.insets = new Insets(0, 4, 4, 8);
+        form.add(chkExistingCustomer, gbc);
+        UI.field(form, "SELECT CUSTOMER", cmbExistingCustomer, 0, 1, 2);
+        UI.field(form, "USERNAME", txtUsername, 0, 2, 1);
+        UI.field(form, "PASSWORD", txtPassword, 1, 2, 1);
+        UI.field(form, "FULL NAME", txtFullName, 0, 3, 2);
+        UI.field(form, "EMAIL", txtEmail, 0, 4, 1);
+        UI.field(form, "PHONE", txtPhone, 1, 4, 1);
+        UI.field(form, "ACCOUNT NUMBER", txtAccountNo, 0, 5, 1);
+        UI.field(form, "ACCOUNT TYPE", cmbAccountType, 1, 5, 1);
+        UI.field(form, "INITIAL DEPOSIT", txtInitialDeposit, 0, 6, 2);
+
+        JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        btnPanel.setOpaque(false);
+        btnCreate = UI.primary("Create Account");
+        btnBack = UI.button("Back");
         btnPanel.add(btnBack);
+        btnPanel.add(btnCreate);
 
-        gbc.gridy = 10; gbc.gridx = 0; gbc.gridwidth = 2;
-        panel.add(btnPanel, gbc);
+        JPanel content = new JPanel(new BorderLayout(0, 14));
+        content.setBackground(UI.BACKGROUND);
+        content.setBorder(BorderFactory.createEmptyBorder(18, 24, 18, 24));
+        content.add(form, BorderLayout.CENTER);
+        content.add(btnPanel, BorderLayout.SOUTH);
 
         chkExistingCustomer.addActionListener(e -> toggleCustomerFields());
         btnCreate.addActionListener(e -> btnCreateActionPerformed());
@@ -133,7 +109,10 @@ public class CreateAccountFrame extends JFrame {
             this.dispose();
         });
 
-        add(panel);
+        add(UI.header("New Account", "Create a customer and bank account", null), BorderLayout.NORTH);
+        add(content, BorderLayout.CENTER);
+        pack();
+        setLocationRelativeTo(null);
     }
 
     private void loadInitialData() {

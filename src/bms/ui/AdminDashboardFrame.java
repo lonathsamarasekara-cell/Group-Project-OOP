@@ -1,5 +1,7 @@
 package bms.ui;
 
+import java.awt.GridLayout;
+import java.math.BigDecimal;
 import bms.dao.AccountDAO;
 import bms.model.Account;
 import bms.model.User;
@@ -24,6 +26,9 @@ public class AdminDashboardFrame extends JFrame {
     private final User adminUser;
     private final AccountDAO accountDAO = new AccountDAO();
 
+    private JLabel lblAccountCount;
+    private JLabel lblActiveCount;
+    private JLabel lblTotalBalance;
     private JTable tblAccounts;
     private DefaultTableModel accountsModel;
     private JButton btnCreateAccount;
@@ -42,19 +47,15 @@ public class AdminDashboardFrame extends JFrame {
     private void initComponents() {
         setTitle("Admin Dashboard - Bank Management System");
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setSize(820, 480);
+        setSize(940, 620);
         setLocationRelativeTo(null);
 
-        JPanel root = new JPanel(new BorderLayout(10, 10));
-        root.setBorder(new EmptyBorder(12, 12, 12, 12));
+        JPanel root = new JPanel(new BorderLayout());
+        root.setBackground(UI.BACKGROUND);
 
-        JPanel topPanel = new JPanel(new BorderLayout());
-        JLabel lblWelcome = new JLabel("Welcome, " + adminUser.getFullName() + " (Admin)");
-        lblWelcome.setFont(new Font("Segoe UI", Font.BOLD, 16));
-        btnLogout = new JButton("Logout");
-        topPanel.add(lblWelcome, BorderLayout.WEST);
-        topPanel.add(btnLogout, BorderLayout.EAST);
-        root.add(topPanel, BorderLayout.NORTH);
+        btnLogout = UI.button("Logout");
+        root.add(UI.header("Admin Dashboard", "Welcome, " + adminUser.getFullName(), btnLogout),
+                BorderLayout.NORTH);
 
         accountsModel = new DefaultTableModel(
                 new Object[]{"ID", "Account No", "Customer Name", "Type", "Balance", "Status"}, 0) {
@@ -65,21 +66,37 @@ public class AdminDashboardFrame extends JFrame {
         };
         tblAccounts = new JTable(accountsModel);
         tblAccounts.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        root.add(new JScrollPane(tblAccounts), BorderLayout.CENTER);
 
-        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 5));
-        btnCreateAccount = new JButton("Create Account");
-        btnToggleStatus = new JButton("Freeze / Activate");
-        btnTransaction = new JButton("Perform Transaction");
-        btnViewHistory = new JButton("View History");
-        btnRefresh = new JButton("Refresh");
+        lblAccountCount = new JLabel("0");
+        lblActiveCount = new JLabel("0");
+        lblTotalBalance = new JLabel("0.00");
+        JPanel cards = new JPanel(new GridLayout(1, 3, 14, 0));
+        cards.setOpaque(false);
+        cards.add(UI.statCard("Total Accounts", lblAccountCount));
+        cards.add(UI.statCard("Active Accounts", lblActiveCount));
+        cards.add(UI.statCard("Total Balance", lblTotalBalance));
+
+        JPanel content = new JPanel(new BorderLayout(0, 14));
+        content.setOpaque(false);
+        content.setBorder(new EmptyBorder(18, 24, 18, 24));
+        content.add(cards, BorderLayout.NORTH);
+        content.add(UI.table(tblAccounts), BorderLayout.CENTER);
+
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        bottomPanel.setOpaque(false);
+        btnCreateAccount = UI.primary("+ Create Account");
+        btnToggleStatus = UI.button("Freeze / Activate");
+        btnTransaction = UI.button("Perform Transaction");
+        btnViewHistory = UI.button("View History");
+        btnRefresh = UI.button("Refresh");
 
         bottomPanel.add(btnCreateAccount);
         bottomPanel.add(btnToggleStatus);
         bottomPanel.add(btnTransaction);
         bottomPanel.add(btnViewHistory);
         bottomPanel.add(btnRefresh);
-        root.add(bottomPanel, BorderLayout.SOUTH);
+        content.add(bottomPanel, BorderLayout.SOUTH);
+        root.add(content, BorderLayout.CENTER);
 
         btnCreateAccount.addActionListener(e -> {
             new CreateAccountFrame(adminUser).setVisible(true);
@@ -109,7 +126,13 @@ public class AdminDashboardFrame extends JFrame {
         accountsModel.setRowCount(0);
         try {
             List<Account> accounts = accountDAO.getAllAccountsWithOwners();
+            int active = 0;
+            BigDecimal total = BigDecimal.ZERO;
             for (Account acc : accounts) {
+                if ("ACTIVE".equals(acc.getStatus())) {
+                    active++;
+                }
+                total = total.add(acc.getBalance());
                 accountsModel.addRow(new Object[]{
                     acc.getAccountId(),
                     acc.getAccountNumber(),
@@ -119,6 +142,9 @@ public class AdminDashboardFrame extends JFrame {
                     acc.getStatus()
                 });
             }
+            lblAccountCount.setText(String.valueOf(accounts.size()));
+            lblActiveCount.setText(String.valueOf(active));
+            lblTotalBalance.setText(UI.money(total));
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(this, "Error loading accounts: " + ex.getMessage(),
                     "Database Error", JOptionPane.ERROR_MESSAGE);
