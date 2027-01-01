@@ -38,15 +38,12 @@ public class HistoryFrame extends JFrame {
     private void initComponents() {
         setTitle("Transaction History - " + accountNumber);
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(780, 420);
+        setSize(960, 520);
         setLocationRelativeTo(null);
 
-        JPanel root = new JPanel(new BorderLayout(10, 10));
-        root.setBorder(new EmptyBorder(12, 12, 12, 12));
-
-        JLabel lblHeader = new JLabel("Transaction History for Account: " + accountNumber);
-        lblHeader.setFont(new Font("Segoe UI", Font.BOLD, 15));
-        root.add(lblHeader, BorderLayout.NORTH);
+        JPanel root = new JPanel(new BorderLayout());
+        root.setBackground(UI.BACKGROUND);
+        root.add(UI.header("Transaction History", "Account " + accountNumber, null), BorderLayout.NORTH);
 
         transactionsModel = new DefaultTableModel(
                 new Object[]{"Tx ID", "Type", "Amount", "Balance After", "Related Account", "Description", "Date / Time"}, 0) {
@@ -56,14 +53,23 @@ public class HistoryFrame extends JFrame {
             }
         };
         tblTransactions = new JTable(transactionsModel);
-        root.add(new JScrollPane(tblTransactions), BorderLayout.CENTER);
 
-        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 5));
-        btnRefresh = new JButton("Refresh");
-        btnClose = new JButton("Close");
+        JPanel content = new JPanel(new BorderLayout(0, 14));
+        content.setOpaque(false);
+        content.setBorder(new EmptyBorder(18, 24, 18, 24));
+        content.add(UI.table(tblTransactions), BorderLayout.CENTER);
+        tblTransactions.getColumnModel().getColumn(0).setPreferredWidth(50);
+        tblTransactions.getColumnModel().getColumn(5).setPreferredWidth(160);
+        tblTransactions.getColumnModel().getColumn(6).setPreferredWidth(170);
+
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        bottomPanel.setOpaque(false);
+        btnRefresh = UI.button("Refresh");
+        btnClose = UI.primary("Close");
         bottomPanel.add(btnRefresh);
         bottomPanel.add(btnClose);
-        root.add(bottomPanel, BorderLayout.SOUTH);
+        content.add(bottomPanel, BorderLayout.SOUTH);
+        root.add(content, BorderLayout.CENTER);
 
         btnRefresh.addActionListener(e -> loadTransactionsTable());
         btnClose.addActionListener(e -> this.dispose());

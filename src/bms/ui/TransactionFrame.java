@@ -1,5 +1,9 @@
 package bms.ui;
 
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.GridLayout;
+import javax.swing.BorderFactory;
 import bms.dao.TransactionDAO;
 import bms.model.User;
 import java.awt.GridBagConstraints;
@@ -39,58 +43,56 @@ public class TransactionFrame extends JFrame {
     private void initComponents() {
         setTitle("Perform Transaction");
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-        setSize(480, 320);
-        setLocationRelativeTo(null);
         setResizable(false);
 
-        JPanel panel = new JPanel(new GridBagLayout());
-        GridBagConstraints gbc = new GridBagConstraints();
-        gbc.insets = new Insets(8, 10, 8, 10);
-        gbc.fill = GridBagConstraints.HORIZONTAL;
+        txtAccountNo = new JTextField(24);
+        UI.placeholder(txtAccountNo, "ACC1001");
+        txtTargetAccountNo = new JTextField(24);
+        UI.placeholder(txtTargetAccountNo, "Only needed for transfers");
+        txtAmount = new JTextField(24);
+        UI.placeholder(txtAmount, "0.00");
+        txtDescription = new JTextField(24);
+        UI.placeholder(txtDescription, "Optional");
 
-        gbc.gridy = 0; gbc.gridx = 0;
-        panel.add(new JLabel("Account Number:"), gbc);
-        txtAccountNo = new JTextField(18);
-        gbc.gridx = 1;
-        panel.add(txtAccountNo, gbc);
+        JPanel form = new JPanel(new GridBagLayout());
+        form.setBackground(Color.WHITE);
+        form.setBorder(UI.cardBorder());
+        UI.field(form, "ACCOUNT NUMBER", txtAccountNo, 0, 0, 1);
+        UI.field(form, "TARGET ACCOUNT (TRANSFERS)", txtTargetAccountNo, 0, 1, 1);
+        UI.field(form, "AMOUNT", txtAmount, 0, 2, 1);
+        UI.field(form, "DESCRIPTION", txtDescription, 0, 3, 1);
 
-        gbc.gridy = 1; gbc.gridx = 0;
-        panel.add(new JLabel("Target Account (Transfers):"), gbc);
-        txtTargetAccountNo = new JTextField(18);
-        gbc.gridx = 1;
-        panel.add(txtTargetAccountNo, gbc);
-
-        gbc.gridy = 2; gbc.gridx = 0;
-        panel.add(new JLabel("Amount:"), gbc);
-        txtAmount = new JTextField(18);
-        gbc.gridx = 1;
-        panel.add(txtAmount, gbc);
-
-        gbc.gridy = 3; gbc.gridx = 0;
-        panel.add(new JLabel("Description:"), gbc);
-        txtDescription = new JTextField(18);
-        gbc.gridx = 1;
-        panel.add(txtDescription, gbc);
-
-        JPanel btnPanel = new JPanel();
-        btnDeposit = new JButton("Deposit");
-        btnWithdraw = new JButton("Withdraw");
-        btnTransfer = new JButton("Transfer");
-        btnBack = new JButton("Back");
-        btnPanel.add(btnDeposit);
-        btnPanel.add(btnWithdraw);
-        btnPanel.add(btnTransfer);
+        btnDeposit = UI.primary("Deposit");
+        btnDeposit.setBackground(UI.GREEN);
+        btnWithdraw = UI.primary("Withdraw");
+        btnWithdraw.setBackground(UI.RED);
+        btnTransfer = UI.primary("Transfer");
+        btnBack = UI.button("Back");
+        JPanel actions = new JPanel(new GridLayout(1, 3, 8, 0));
+        actions.setOpaque(false);
+        actions.add(btnDeposit);
+        actions.add(btnWithdraw);
+        actions.add(btnTransfer);
+        JPanel btnPanel = new JPanel(new GridLayout(2, 1, 0, 8));
+        btnPanel.setOpaque(false);
+        btnPanel.add(actions);
         btnPanel.add(btnBack);
 
-        gbc.gridy = 4; gbc.gridx = 0; gbc.gridwidth = 2;
-        panel.add(btnPanel, gbc);
+        JPanel content = new JPanel(new BorderLayout(0, 14));
+        content.setBackground(UI.BACKGROUND);
+        content.setBorder(BorderFactory.createEmptyBorder(18, 24, 18, 24));
+        content.add(form, BorderLayout.CENTER);
+        content.add(btnPanel, BorderLayout.SOUTH);
 
         btnDeposit.addActionListener(e -> btnDepositActionPerformed());
         btnWithdraw.addActionListener(e -> btnWithdrawActionPerformed());
         btnTransfer.addActionListener(e -> btnTransferActionPerformed());
         btnBack.addActionListener(e -> navigateBack());
 
-        add(panel);
+        add(UI.header("Transaction", "Deposit, withdraw or transfer money", null), BorderLayout.NORTH);
+        add(content, BorderLayout.CENTER);
+        pack();
+        setLocationRelativeTo(null);
     }
 
     private BigDecimal parseValidAmount() {
